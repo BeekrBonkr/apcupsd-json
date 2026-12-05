@@ -1,0 +1,46 @@
+# Rules for `apcupsd-json watch`. Check with: apcupsd-json watch -c watch.toml --check
+#
+# A rule fires once when its condition becomes true (and, with `for`, has stayed
+# true that long). It can fire again only after the condition has cleared.
+#
+# when:           on_battery | online | low_battery | comm_lost | unreachable | reachable
+# battery_below:  also require battery_percent below this
+# runtime_below:  also require runtime_minutes below this
+# for:            seconds the condition must hold before firing
+# on_start:       fire if the condition is already true when watch starts (default false)
+# message:        text for {message}; may use status fields like {battery_percent}
+# run:            command (list, or string split like a shell). Gets UPS_* env vars.
+# webhook:        URL to POST to; webhook_format = "json" (default) or "text"
+# shutdown:       true runs shutdown_command
+
+server = "http://ups-host:8080"   # where `apcupsd-json serve` runs
+interval = 10                     # seconds between polls
+# shutdown_command = ["systemctl", "poweroff"]
+
+[[rule]]
+name = "power out"
+when = "on_battery"
+message = "UPS on battery: {battery_percent}%, {runtime_minutes} min left"
+webhook = "https://ntfy.sh/your-topic"
+webhook_format = "text"
+webhook_headers = { Title = "Power out", Priority = "high" }
+
+[[rule]]
+name = "power back"
+when = "online"
+message = "Power restored, battery at {battery_percent}%"
+webhook = "https://ntfy.sh/your-topic"
+webhook_format = "text"
+
+[[rule]]
+name = "shut down this machine"
+when = "on_battery"
+runtime_below = 5
+on_start = true
+shutdown = true
+
+[[rule]]
+name = "server gone"
+when = "unreachable"
+for = 120
+run = ["logger", "-t", "apcupsd-json", "UPS API unreachable for 2 minutes"]

@@ -1,0 +1,15 @@
+[Unit]
+Description=apcupsd-json watch (act on UPS events)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Runs as root so `shutdown = true` rules can power the machine off.
+# If no rule shuts down, add User= to run it unprivileged.
+ExecStart=/usr/local/bin/apcupsd-json watch -c /etc/apcupsd-json/watch.toml
+ExecStartPre=/usr/local/bin/apcupsd-json watch -c /etc/apcupsd-json/watch.toml --check
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

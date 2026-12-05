@@ -1,0 +1,20 @@
+[Unit]
+Description=apcupsd-json API (UPS status as JSON)
+After=network-online.target apcupsd.service
+Wants=network-online.target
+
+[Service]
+# Listen address, port etc. can also go in an EnvironmentFile; see README.
+ExecStart=/usr/local/bin/apcupsd-json serve --host 127.0.0.1 --port 8080
+Restart=always
+RestartSec=5
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
